@@ -16,6 +16,9 @@ function Library() {
   const [cc, setCc] = useState(''); const [bcc, setBcc] = useState(''); const [copyMe, setCopyMe] = useState(true);
   const [note, setNote] = useState(''); const [by, setBy] = useState(''); const [ok, setOk] = useState(false); const [word, setWord] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [aName, setAName] = useState(''); const [aId, setAId] = useState(''); const [aNote, setANote] = useState('');
+  const [aPdf, setAPdf] = useState<File | null>(null); const [aWord, setAWord] = useState<File | null>(null); const [aBusy, setABusy] = useState(false);
 
   const load = useCallback(async () => {
     const sb = supabase();
@@ -52,6 +55,34 @@ function Library() {
     } catch (e: any) { setMsg(e.message || 'The email could not be sent.'); }
     setBusy(false);
   }
+  async function addFinished() {
+    setMsg('');
+    if (!aName.trim()) { setMsg('Enter the student name.'); return; }
+    if (!aPdf) { setMsg('Choose the finished PDF transcript.'); return; }
+    if (aPdf.type !== 'application/pdf' && !/\.pdf$/i.test(aPdf.name)) { setMsg('The transcript file must be a PDF.'); return; }
+    if (aPdf.size > 10 * 1024 * 1024 || (aWord && aWord.size > 10 * 1024 * 1024)) { setMsg('Each file must be 10 MB or smaller.'); return; }
+    setABusy(true);
+    try {
+      const sb = supabase();
+      const id = crypto.randomUUID();
+      const nm = aName.trim().replace(/[^A-Za-z0-9]+/g, '_');
+      const pp = `${id}/NLPA_Transcript_${nm}.pdf`;
+      const up = await sb.storage.from('transcripts').upload(pp, aPdf, { upsert: true, contentType: 'application/pdf' });
+      if (up.error) throw new Error(`The PDF could not be uploaded: ${up.error.message}`);
+      let dp: string | null = null;
+      if (aWord) {
+        dp = `${id}/NLPA_Transcript_${nm}.docx`;
+        const uw = await sb.storage.from('transcripts').upload(dp, aWord, { upsert: true, contentType: aWord.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        if (uw.error) throw new Error(`The Word file could not be uploaded: ${uw.error.message}`);
+      }
+      const ins = await sb.from('transcripts').insert({ id, student_name: aName.trim(), student_id: aId.trim() || null, kind: 'nlpa_file', notes: aNote.trim() || null, pdf_path: pp, docx_path: dp });
+      if (ins.error) throw new Error(`The record could not be saved: ${ins.error.message}`);
+      setMsg(`${aName.trim()} was added to the library. You can now download or email it.`);
+      setAName(''); setAId(''); setANote(''); setAPdf(null); setAWord(null);
+      load();
+    } catch (e: any) { setMsg(e.message || 'Could not add the transcript.'); }
+    setABusy(false);
+  }
   const shown = recs.filter((r) => !q.trim() || `${r.student_name} ${r.student_id || ''} ${r.school_from || ''}`.toLowerCase().includes(q.toLowerCase()));
   const fmt = (d: string) => new Date(d).toLocaleDateString();
 
@@ -61,14 +92,28 @@ function Library() {
       <p className="p-small"><a href="/portal/admin">Back to Administration</a> | <a href="/portal/admin/transcripts">Open the Transcript Generator</a></p>
       <p className="p-muted">Every saved NLPA transcript and every stored original from a former school. Files are private and visible to administrators only.</p>
       <input className="p-input" placeholder="Search by student name, ID or former school" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 420 }} />
+      <div className="p-card" style={{ margin: '12px 0' }}>
+        <button className="p-btn" onClick={() => setAddOpen((v) => !v)}>{addOpen ? 'Close' : 'Add a finished transcript'}</button>
+        <p className="p-small">Use this for transcripts you already made, such as ones converted from an old format. The PDF is stored and can be emailed from here. The Word copy is optional.</p>
+        {addOpen && (
+          <div style={{ marginTop: 8, display: 'grid', gap: 8, maxWidth: 560 }}>
+            <input className="p-input" placeholder="Student name" value={aName} onChange={(e) => setAName(e.target.value)} />
+            <input className="p-input" placeholder="Student ID (optional)" value={aId} onChange={(e) => setAId(e.target.value)} />
+            <input className="p-input" placeholder="Note (optional)" value={aNote} onChange={(e) => setANote(e.target.value)} />
+            <label>Finished PDF transcript<input className="p-input" type="file" accept="application/pdf,.pdf" onChange={(e) => setAPdf(e.target.files?.[0] || null)} /></label>
+            <label>Word copy (optional)<input className="p-input" type="file" accept=".docx" onChange={(e) => setAWord(e.target.files?.[0] || null)} /></label>
+            <div><button className="p-btn" disabled={aBusy} onClick={addFinished}>{aBusy ? 'Adding…' : 'Add to library'}</button></div>
+          </div>
+        )}
+      </div>
       {msg && <p className="p-note">{msg}</p>}
-      {shown.length === 0 && <p className="p-muted">No stored transcripts yet. Make one in the Transcript Generator and press Save to transcript library.</p>}
+      {shown.length === 0 && <p className="p-muted">No stored transcripts yet. Make one in the Transcript Generator and press Save to transcript library, or add a finished one above.</p>}
       {shown.map((r) => {
         const mine = sends.filter((x) => x.transcript_id === r.id);
         return (
           <div key={r.id} className="p-card" style={{ margin: '12px 0' }}>
             <h2 className="p-h2" style={{ marginTop: 0 }}>{r.student_name}</h2>
-            <p className="p-small">{r.kind === 'nlpa' ? 'NLPA transcript' : 'Original from a former school'}{r.student_id ? ` | ${r.student_id}` : ''}{r.school_from ? ` | From ${r.school_from}` : ''} | Updated {fmt(r.updated_at)}</p>
+            <p className="p-small">{r.kind === 'nlpa' ? 'NLPA transcript' : r.kind === 'nlpa_file' ? 'Finished NLPA transcript (uploaded file)' : 'Original from a former school'}{r.student_id ? ` | ${r.student_id}` : ''}{r.school_from ? ` | From ${r.school_from}` : ''} | Updated {fmt(r.updated_at)}</p>
             <div className="p-row">
               {r.pdf_path && <button className="p-btn" onClick={() => download(r.pdf_path!, `NLPA_Transcript_${r.student_name.replace(/\W+/g, '_')}.pdf`)}>PDF</button>}
               {r.docx_path && <button className="p-btn" onClick={() => download(r.docx_path!, `NLPA_Transcript_${r.student_name.replace(/\W+/g, '_')}.docx`)}>Word</button>}
