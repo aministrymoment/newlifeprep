@@ -374,7 +374,7 @@ function renderCourses(){
         h+='<div class="crow"><input aria-label="Course title" placeholder="Course title" data-p="'+base+'.title" value="'+esc(k.title)+'">'+
           '<select aria-label="Credit source" data-p="'+base+'.src">'+[["N","N"],["T","T"],["CA","CA"]].map(function(o){return '<option value="'+o[0]+'"'+(k.src===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join("")+'</select>'+
           '<input aria-label="Percent" inputmode="decimal" placeholder="%" data-p="'+base+'.pct" value="'+esc(k.pct)+'">'+
-          '<select aria-label="Letter grade" data-p="'+base+'.letter">'+LETTERS.map(function(o){return '<option value="'+o+'"'+((k.letter||"")===o?' selected':'')+'>'+(o===""?"Auto":o)+'</option>';}).join("")+'</select>'+
+          '<select aria-label="Letter grade" data-p="'+base+'.letter">'+LETTERS.map(function(o){return '<option value="'+o+'"'+((k.letter||"")===o?' selected':'')+'>'+(o===""?"Auto"+(letterFromPct(k.pct)?" ("+letterFromPct(k.pct)+")":""):o)+'</option>';}).join("")+'</select>'+
           '<select aria-label="Course level" data-p="'+base+'.level">'+["regular","honors","ap","dual"].map(function(o){return '<option value="'+o+'"'+(k.level===o?' selected':'')+'>'+({regular:"Regular",honors:"Honors",ap:"AP",dual:"Dual"})[o]+'</option>';}).join("")+'</select>'+
           '<input aria-label="Credit" inputmode="decimal" data-p="'+base+'.credit" value="'+esc(k.credit)+'">'+
           '<button class="btn x" type="button" title="Remove course" data-act="delcourse" data-c="'+ci+'" data-g="'+gi+'" data-k="'+ki+'">&times;</button></div>';
@@ -467,7 +467,14 @@ if(window.ResizeObserver)new ResizeObserver(fit).observe($("stage"));
 function refresh(){renderStats();renderSheet();save();}
 document.addEventListener("input",function(e){
   var el=e.target,p=el.getAttribute&&el.getAttribute("data-p");
-  if(!p)return;setP(p,el.value);refresh();
+  if(!p)return;setP(p,el.value);
+  /* typing a percent hands the letter back to Auto so it follows the percent (a letter left over from an old transcript no longer wins) */
+  if(/\.pct$/.test(p)){
+    var lp=p.replace(/pct$/,"letter");setP(lp,"");
+    var sel=document.querySelector('select[data-p="'+lp+'"]');
+    if(sel){sel.value="";var L=letterFromPct(el.value);sel.options[0].textContent=L?"Auto ("+L+")":"Auto";}
+  }
+  refresh();
 });
 document.addEventListener("change",function(e){
   var el=e.target,p=el.getAttribute&&el.getAttribute("data-p");
