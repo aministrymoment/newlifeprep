@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import PortalFrame from '@/components/portal/PortalFrame';
 
-type Rec = { id: string; student_name: string; student_id: string | null; kind: string; school_from: string | null; docx_path: string | null; pdf_path: string | null; original_path: string | null; original_name: string | null; created_at: string; updated_at: string };
+type Rec = { id: string; student_name: string; student_id: string | null; kind: string; school_from: string | null; docx_path: string | null; pdf_path: string | null; letter_pdf_path: string | null; letter_docx_path: string | null; original_path: string | null; original_name: string | null; created_at: string; updated_at: string };
 type Send = { id: string; transcript_id: string; to_email: string; cc: string | null; bcc: string | null; to_name: string | null; authorized_by: string; sent_at: string; status: string };
 
 function Library() {
@@ -23,7 +23,7 @@ function Library() {
   const load = useCallback(async () => {
     const sb = supabase();
     const [r, s] = await Promise.all([
-      sb.from('transcripts').select('id,student_name,student_id,kind,school_from,docx_path,pdf_path,original_path,original_name,created_at,updated_at').order('updated_at', { ascending: false }),
+      sb.from('transcripts').select('id,student_name,student_id,kind,school_from,docx_path,pdf_path,letter_pdf_path,letter_docx_path,original_path,original_name,created_at,updated_at').order('updated_at', { ascending: false }),
       sb.from('transcript_sends').select('id,transcript_id,to_email,cc,bcc,to_name,authorized_by,sent_at,status').order('sent_at', { ascending: false }),
     ]);
     setRecs((r.data || []) as Rec[]); setSends((s.data || []) as Send[]);
@@ -37,7 +37,7 @@ function Library() {
   }
   async function remove(r: Rec) {
     if (!confirm(`Delete the stored record for ${r.student_name}? The files and send history are removed. This cannot be undone.`)) return;
-    const paths = [r.docx_path, r.pdf_path, r.original_path].filter(Boolean) as string[];
+    const paths = [r.docx_path, r.pdf_path, r.letter_pdf_path, r.letter_docx_path, r.original_path].filter(Boolean) as string[];
     if (paths.length) await supabase().storage.from('transcripts').remove(paths);
     const { error } = await supabase().from('transcripts').delete().eq('id', r.id);
     setMsg(error ? `Could not delete: ${error.message}` : 'Deleted.'); load();
@@ -117,6 +117,8 @@ function Library() {
             <div className="p-row">
               {r.pdf_path && <button className="p-btn" onClick={() => download(r.pdf_path!, `NLPA_Transcript_${r.student_name.replace(/\W+/g, '_')}.pdf`)}>PDF</button>}
               {r.docx_path && <button className="p-btn" onClick={() => download(r.docx_path!, `NLPA_Transcript_${r.student_name.replace(/\W+/g, '_')}.docx`)}>Word</button>}
+              {r.letter_pdf_path && <button className="p-btn" onClick={() => download(r.letter_pdf_path!, `NLPA_Verification_Letter_${r.student_name.replace(/\W+/g, '_')}.pdf`)}>Cover letter PDF</button>}
+              {r.letter_docx_path && <button className="p-btn" onClick={() => download(r.letter_docx_path!, `NLPA_Verification_Letter_${r.student_name.replace(/\W+/g, '_')}.docx`)}>Cover letter Word</button>}
               {r.original_path && <button className="p-btn" onClick={() => download(r.original_path!, r.original_name || 'original')}>Original file</button>}
               {r.kind === 'nlpa' && <a className="p-btn" href={`/portal/admin/transcripts?record=${r.id}`}>Open to correct</a>}
               <button className="p-btn" onClick={() => setOpen(open === r.id ? null : r.id)}>Email this transcript</button>
