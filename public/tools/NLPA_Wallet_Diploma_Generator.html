@@ -47,7 +47,7 @@ button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
  <label>Left signer name <small>Clear it to remove the left signer.</small><input id="pname" value="Dr. Lora W. Hawkins, D.D" autocomplete="off"></label>
  <label>Left signer title<input id="ptitle" value="Principal" autocomplete="off"></label>
  <label>Your signature image <small>Optional. A PNG with a clear background works best.</small><input id="sig" type="file" accept="image/png,image/jpeg"></label>
- <label>Card size <small>Width by height in inches, landscape. Choose the laminating pouch a little larger than the card.</small><select id="size"><option value="3.5x2.25">3.5 x 2.25 (business card)</option><option value="3.5x2.5">3.5 x 2.5 (wallet photo)</option><option value="4x3" selected>4 x 3 (large wallet or purse)</option><option value="5x3.5">5 x 3.5 (purse or index card)</option></select></label>
+ <label>Card size <small>Width by height in inches, landscape. Choose the laminating pouch a little larger than the card.</small><select id="size"><option value="3.5x2.25" selected>3.5 x 2.25 (business card)</option><option value="3.5x2.5">3.5 x 2.5 (wallet photo)</option><option value="4x3">4 x 3 (large wallet or purse)</option><option value="5x3.5">5 x 3.5 (purse or index card)</option></select></label>
  <label class="chk"><input id="back" type="checkbox" checked> Include the back of the card</label>
  <div class="btns"><button id="dlcard">Card PDF, exact size</button><button id="dlsheet" class="alt">Print sheet with trim marks</button></div>
  <div class="btns"><button id="dlfront" class="alt">Front PNG</button><button id="dlbackpng" class="alt">Back PNG</button></div>
@@ -55,8 +55,8 @@ button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
  <div class="words" id="words"></div><div class="note">The card is drawn at 2100 pixels wide, which is 600 dpi on a 3.5 inch card and sharper on a larger one. Nothing typed here is stored or sent anywhere.</div>
 </div>
 <div>
- <div class="side">FRONT</div><div class="card"><canvas id="cv" width="2100" height="1575"></canvas></div>
- <div class="side" id="backlabel">BACK</div><div class="card" id="backwrap"><canvas id="cb" width="2100" height="1575"></canvas></div>
+ <div class="side">FRONT</div><div class="card"><canvas id="cv" width="2100" height="1350"></canvas></div>
+ <div class="side" id="backlabel">BACK</div><div class="card" id="backwrap"><canvas id="cb" width="2100" height="1350"></canvas></div>
  <p class="note">The front repeats the regular diploma in a smaller wording. For Avery 5361 self laminating cards, print the PNG into the Avery template or use the exact size PDF. For white card stock, use the print sheet, cut on the marks, then laminate.</p>
 </div></div>
 <script>
@@ -97,7 +97,7 @@ function drawSig(ctx,parts,x,y,target,rot){var tot=0;parts.forEach(function(p){i
   parts.forEach(function(p){if(p[0]==="@A"){ctx.save();ctx.translate(cur,0);ctx.scale(k,k);loopA(ctx,66);ctx.restore();}else{ctx.font=(100*k)+"px "+p[1];ctx.fillText(p[0],cur,0);}cur+=p.w*k;});
   ctx.restore();ctx.textAlign="center";}
 
-var CW=2100,CH=1575,K=CH/1350,SZ=[4,3];
+var CW=2100,CH=1350,K=1,SZ=[3.5,2.25];
 function setSize(){var v=($("size")?$("size").value:"4x3").split("x");SZ=[parseFloat(v[0]),parseFloat(v[1])];CH=Math.round(CW*SZ[1]/SZ[0]);K=CH/1350;$("cv").height=CH;$("cb").height=CH;}
 function Y(v){return Math.round(v*K);}
 var BL="'Old English Text MT','Old English Text','UnifrakturCook',Georgia,serif";
