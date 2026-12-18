@@ -47,15 +47,16 @@ button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
  <label>Left signer name <small>Clear it to remove the left signer.</small><input id="pname" value="Dr. Lora W. Hawkins, D.D" autocomplete="off"></label>
  <label>Left signer title<input id="ptitle" value="Principal" autocomplete="off"></label>
  <label>Your signature image <small>Optional. A PNG with a clear background works best.</small><input id="sig" type="file" accept="image/png,image/jpeg"></label>
+ <label>Card size <small>Width by height in inches, landscape. Choose the laminating pouch a little larger than the card.</small><select id="size"><option value="3.5x2.25">3.5 x 2.25 (business card)</option><option value="3.5x2.5">3.5 x 2.5 (wallet photo)</option><option value="4x3" selected>4 x 3 (large wallet or purse)</option><option value="5x3.5">5 x 3.5 (purse or index card)</option></select></label>
  <label class="chk"><input id="back" type="checkbox" checked> Include the back of the card</label>
  <div class="btns"><button id="dlcard">Card PDF, exact size</button><button id="dlsheet" class="alt">Print sheet with trim marks</button></div>
  <div class="btns"><button id="dlfront" class="alt">Front PNG</button><button id="dlbackpng" class="alt">Back PNG</button></div>
  <div id="msg" role="status"></div>
- <div class="words" id="words"></div><div class="note">Card size is 3.5 by 2.25 inches, landscape, at 600 dpi. Nothing typed here is stored or sent anywhere.</div>
+ <div class="words" id="words"></div><div class="note">The card is drawn at 2100 pixels wide, which is 600 dpi on a 3.5 inch card and sharper on a larger one. Nothing typed here is stored or sent anywhere.</div>
 </div>
 <div>
- <div class="side">FRONT</div><div class="card"><canvas id="cv" width="2100" height="1350"></canvas></div>
- <div class="side" id="backlabel">BACK</div><div class="card" id="backwrap"><canvas id="cb" width="2100" height="1350"></canvas></div>
+ <div class="side">FRONT</div><div class="card"><canvas id="cv" width="2100" height="1575"></canvas></div>
+ <div class="side" id="backlabel">BACK</div><div class="card" id="backwrap"><canvas id="cb" width="2100" height="1575"></canvas></div>
  <p class="note">The front repeats the regular diploma in a smaller wording. For Avery 5361 self laminating cards, print the PNG into the Avery template or use the exact size PDF. For white card stock, use the print sheet, cut on the marks, then laminate.</p>
 </div></div>
 <script>
@@ -96,7 +97,9 @@ function drawSig(ctx,parts,x,y,target,rot){var tot=0;parts.forEach(function(p){i
   parts.forEach(function(p){if(p[0]==="@A"){ctx.save();ctx.translate(cur,0);ctx.scale(k,k);loopA(ctx,66);ctx.restore();}else{ctx.font=(100*k)+"px "+p[1];ctx.fillText(p[0],cur,0);}cur+=p.w*k;});
   ctx.restore();ctx.textAlign="center";}
 
-var CW=2100,CH=1350;
+var CW=2100,CH=1575,K=CH/1350,SZ=[4,3];
+function setSize(){var v=($("size")?$("size").value:"4x3").split("x");SZ=[parseFloat(v[0]),parseFloat(v[1])];CH=Math.round(CW*SZ[1]/SZ[0]);K=CH/1350;$("cv").height=CH;$("cb").height=CH;}
+function Y(v){return Math.round(v*K);}
 var BL="'Old English Text MT','Old English Text','UnifrakturCook',Georgia,serif";
 var SCL="'SigHaviland','Edwardian Script ITC','Brush Script MT',cursive";
 var TNR="'Times New Roman',Times,serif";
@@ -109,23 +112,23 @@ function drawFront(){
   if(pics.fl){ctx.save();ctx.globalCompositeOperation="multiply";ctx.globalAlpha=0.2;var s=1250;ctx.drawImage(pics.fl,cx-s/2,CH/2-s/2,s,s);ctx.restore();}
   ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.fillStyle="#000000";
   /* title on an arc, regular weight */
-  arcText(ctx,"New Life Preparatory Academy",cx,178,2300,1700,blf,130,false);
+  arcText(ctx,"New Life Preparatory Academy",cx,Y(178),2300,1700,blf,130,false);
   ctx.fillStyle="#000000";
-  centered(ctx,"Pompano Beach, Florida, USA",290,50,blf,1300);
-  if(pics.shield){ctx.drawImage(pics.shield,cx-52,302,104,104);}
-  centered(ctx,"This is to certify that",456,44,blf,1300);
+  centered(ctx,"Pompano Beach, Florida, USA",Y(290),50,blf,1300);
+  if(pics.shield){ctx.drawImage(pics.shield,cx-52,Y(302),104,104);}
+  centered(ctx,"This is to certify that",Y(456),44,blf,1300);
   var name=($("name").value||"").trim()||"Student Full Legal Name",fs=140;
   ctx.font=blf(fs);while(ctx.measureText(name).width>1900&&fs>50){fs-=3;ctx.font=blf(fs);}
-  ctx.fillText(name,cx,570);
-  centered(ctx,"having satisfactorily fulfilled all requirements for high school graduation",630,40,blf,1950);
-  centered(ctx,"as prescribed by the State Board of Education and the Academy Education Board, is awarded the",674,40,blf,1950);
-  ctx.font=blf(104);bold(ctx,"DIPLOMA",cx,786,104);
+  ctx.fillText(name,cx,Y(570));
+  centered(ctx,"having satisfactorily fulfilled all requirements for high school graduation",Y(630),40,blf,1950);
+  centered(ctx,"as prescribed by the State Board of Education and the Academy Education Board, is awarded the",Y(674),40,blf,1950);
+  ctx.font=blf(104);bold(ctx,"DIPLOMA",cx,Y(786),104);
   var dl=dateLine();
-  centered(ctx,"and is entitled to all the rights and privileges thereto appertaining.",842,38,blf,1950);
-  centered(ctx,dl.text,886,38,blf,1950);
+  centered(ctx,"and is entitled to all the rights and privileges thereto appertaining.",Y(842),38,blf,1950);
+  centered(ctx,dl.text,Y(886),38,blf,1950);
   /* signatures */
-  var sigY=1108,L1=120,L2=880,R1=1220,R2=1980,lc=(L1+L2)/2,rc=(R1+R2)/2;
-  if(pics.logo){var lw=230,lh=lw*pics.logo.height/pics.logo.width;ctx.drawImage(pics.logo,cx-lw/2,926,lw,lh);}
+  var sigY=Y(1108),L1=120,L2=880,R1=1220,R2=1980,lc=(L1+L2)/2,rc=(R1+R2)/2;
+  if(pics.logo){var lw=230,lh=lw*pics.logo.height/pics.logo.width;ctx.drawImage(pics.logo,cx-lw/2,Y(926),lw,lh);}
   ctx.fillStyle="#000000";ctx.strokeStyle="#000000";ctx.lineWidth=3;
   var pn=($("pname").value||"").trim(),pt=($("ptitle").value||"").trim();
   if(pn){var f1=fitPx(ctx,pn,(L2-L1)*0.97,function(p){return p+"px "+SCL},70);ctx.font=f1+"px "+SCL;ctx.save();ctx.translate(lc,sigY-24);ctx.rotate(-0.025);ctx.fillText(pn,0,0);ctx.restore();
@@ -136,7 +139,7 @@ function drawFront(){
   ctx.beginPath();ctx.moveTo(R1,sigY);ctx.lineTo(R2,sigY);ctx.stroke();
   var tf=fitPx(ctx,"Chairman of the Board and Executive Director",(R2-R1)*0.98,function(p){return "italic 700 "+p+"px "+TNR},34);ctx.font="italic 700 "+Math.min(34,tf)+"px "+TNR;ctx.fillText("Chairman of the Board and Executive Director",rc,sigY+44);
   var foot="Florida DOE Private School ID 06-1840  *  NCES ID A1300838  *  Excellence  *  Faith  *  Purpose";
-  var ff=fitPx(ctx,foot,1700,function(p){return "italic 700 "+p+"px "+TNR},30);ctx.font="italic 700 "+ff+"px "+TNR;ctx.fillText(foot,cx,1236);
+  var ff=fitPx(ctx,foot,1700,function(p){return "italic 700 "+p+"px "+TNR},30);ctx.font="italic 700 "+ff+"px "+TNR;ctx.fillText(foot,cx,Y(1236));
   ctx.strokeStyle=GOLD;ctx.lineWidth=5;ctx.strokeRect(44,44,CW-88,CH-88);
   $("words").textContent="Reads: this "+ordinal(dl.d)+" day of "+MONTHS[+$("month").value]+", in the year of our Lord "+yearWords(dl.yr);
 }
@@ -145,22 +148,22 @@ function drawBack(){
   ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,CW,CH);
   if(pics.fl){ctx.save();ctx.globalCompositeOperation="multiply";ctx.globalAlpha=0.12;var s=1250;ctx.drawImage(pics.fl,cx-s/2,CH/2-s/2,s,s);ctx.restore();}
   ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.fillStyle=NAVY;
-  if(pics.shield)ctx.drawImage(pics.shield,cx-95,80,190,190);
-  centered(ctx,"New Life Preparatory Academy",375,100,blf,1750);
+  if(pics.shield)ctx.drawImage(pics.shield,cx-95,Y(80),190,190);
+  centered(ctx,"New Life Preparatory Academy",Y(375),100,blf,1750);
   ctx.fillStyle="#000000";
-  centered(ctx,"OFFICIAL DIPLOMA VERIFICATION",468,46,function(p){return "700 "+p+"px "+TNR},1500);
+  centered(ctx,"OFFICIAL DIPLOMA VERIFICATION",Y(468),46,function(p){return "700 "+p+"px "+TNR},1500);
   var nm=($("name").value||"").trim()||"Student Full Legal Name",sid=($("sid").value||"").trim(),dl=dateLine();
   var rows=[["Graduate",nm]];if(sid)rows.push(["Student ID",sid]);rows.push(["Date of graduation",MONTHS[+$("month").value]+" "+dl.d+", "+dl.yr]);
-  var y=560;ctx.font="48px "+TNR;
+  var y=Y(560);ctx.font="48px "+TNR;
   rows.forEach(function(r){ctx.font="700 48px "+TNR;var a=r[0]+":  ";var wA=ctx.measureText(a).width;ctx.font="48px "+TNR;var wB=ctx.measureText(r[1]).width;var x0=cx-(wA+wB)/2;ctx.textAlign="left";ctx.font="700 48px "+TNR;ctx.fillText(a,x0,y);ctx.font="48px "+TNR;ctx.fillText(r[1],x0+wA,y);ctx.textAlign="center";y+=64;});
   ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(300,y-14);ctx.lineTo(CW-300,y-14);ctx.stroke();
   y+=40;ctx.font="40px "+TNR;ctx.fillStyle="#000000";
   ["Florida DOE Private School ID 06-1840  |  NCES ID A1300838  |  EIN 42-2197963","131 NE 9th Street, Pompano Beach, Florida 33060","(954) 851-6608  |  registrar@newlifeprep.org","www.newlifeprep.org"].forEach(function(t){centered(ctx,t,y,40,function(p){return p+"px "+TNR},1850);y+=56;});
-  ctx.fillStyle=NAVY;centered(ctx,"Excellence  *  Faith  *  Purpose",1236,42,function(p){return "italic 700 "+p+"px "+TNR},1400);
+  ctx.fillStyle=NAVY;centered(ctx,"Excellence  *  Faith  *  Purpose",Y(1236),42,function(p){return "italic 700 "+p+"px "+TNR},1400);
   ctx.strokeStyle=GOLD;ctx.lineWidth=5;ctx.strokeRect(44,44,CW-88,CH-88);
 }
-function draw(){drawFront();drawBack();$("backwrap").style.display=$("back").checked?"":"none";$("backlabel").style.display=$("back").checked?"":"none";}
-["name","sid","month","day","year","pname","ptitle","back"].forEach(function(i){$(i).addEventListener("input",draw);$(i).addEventListener("change",draw);});
+function draw(){setSize();drawFront();drawBack();$("backwrap").style.display=$("back").checked?"":"none";$("backlabel").style.display=$("back").checked?"":"none";}
+["name","sid","month","day","year","pname","ptitle","back","size"].forEach(function(i){$(i).addEventListener("input",draw);$(i).addEventListener("change",draw);});
 $("sig").addEventListener("change",function(e){var f=e.target.files[0];if(!f){sigImg=null;draw();return;}var r=new FileReader();r.onload=function(){load(r.result).then(function(i){sigImg=i;draw();});};r.readAsDataURL(f);});
 function msg(t,c){var m=$("msg");m.textContent=t;m.className=c||"";}
 function slug(){return (($("name").value||"Student").trim().replace(/[^A-Za-z0-9]+/g,"_"));}
@@ -195,10 +198,10 @@ async function save(bytes,filename,mime){
   var u=URL.createObjectURL(new Blob([bytes],{type:mime})),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();
   setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},1500);
 }
-var CARD_W=252,CARD_H=162; /* 3.5 x 2.25 inches in points */
+var CARD_W=252,CARD_H=162;
 async function go(kind){
   try{
-    draw();var wantBack=$("back").checked;
+    draw();CARD_W=Math.round(SZ[0]*72);CARD_H=Math.round(SZ[1]*72);var wantBack=$("back").checked;
     if(kind==="front"||kind==="backpng"){
       var cvx=kind==="front"?$("cv"):$("cb");
       var b=await new Promise(function(r){cvx.toBlob(r,"image/png");});
@@ -212,10 +215,10 @@ async function go(kind){
       var f1="NLPA_Wallet_Diploma_"+slug()+"_card.pdf";await save(makePdf(pages),f1,"application/pdf");msg("Saved "+f1,"");
     }else{
       /* Letter sheet: front and back side by side, trim marks outside each card */
-      var gap=30,x0=(612-(wantBack?CARD_W*2+gap:CARD_W))/2,y0=792-72-CARD_H,items=[{jpg:fj,pw:CW,ph:CH,x:x0,y:y0,w:CARD_W,h:CARD_H}],lines=[];
+      var gap=30,stack=wantBack&&(CARD_W*2+gap+72>612),x0=(612-(wantBack&&!stack?CARD_W*2+gap:CARD_W))/2,y0=792-72-CARD_H,items=[{jpg:fj,pw:CW,ph:CH,x:x0,y:y0,w:CARD_W,h:CARD_H}],lines=[];
       function marks(x,y){var m=9,o=3;[[x,y],[x+CARD_W,y],[x,y+CARD_H],[x+CARD_W,y+CARD_H]].forEach(function(c,i){var sx=(i%2===0)?-1:1,sy=(i<2)?-1:1;lines.push([c[0]+sx*o,c[1],c[0]+sx*(o+m),c[1]]);lines.push([c[0],c[1]+sy*o,c[0],c[1]+sy*(o+m)]);});}
       marks(x0,y0);
-      if(bj){items.push({jpg:bj,pw:CW,ph:CH,x:x0+CARD_W+gap,y:y0,w:CARD_W,h:CARD_H});marks(x0+CARD_W+gap,y0);}
+      if(bj){var bx=stack?x0:x0+CARD_W+gap,by=stack?y0-CARD_H-gap:y0;items.push({jpg:bj,pw:CW,ph:CH,x:bx,y:by,w:CARD_W,h:CARD_H});marks(bx,by);}
       var f2="NLPA_Wallet_Diploma_"+slug()+"_print_sheet.pdf";
       await save(makePdf([{w:612,h:792,items:items,lines:lines}]),f2,"application/pdf");msg("Saved "+f2+". Print at 100 percent, no scaling.","");
     }
