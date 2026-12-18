@@ -41,6 +41,14 @@ var letterFor = letterFromPct;
 var PTS = { A: 4, "B+": 3, B: 3, "C+": 2, C: 2, F: 0 };
 var BONUS = { regular: 0, honors: 0.5, ap: 1, dual: 1 };
 
+function subjectLabel(g) {
+  /* the credit summary shows the short name; a group still carrying the "New Subject" placeholder shows the name typed in the Subject group box */
+  var a = String(g.abbr || "").trim(), n = String(g.name || "").trim();
+  if (a && a !== "New Subject") return a;
+  if (!n || /^new subject$/i.test(n)) return a || n || "New Subject";
+  if (/[a-z]/.test(n)) return n;
+  return n.toLowerCase().replace(/(^|[\s(\/-])([a-z])/g, function (m, b, c) { return b + c.toUpperCase(); }).replace(/\((\w{2,5})\)/g, function (m, w) { return "(" + w.toUpperCase() + ")"; });
+}
 function calc(data) {
   var att = 0, earned = 0, uw = 0, w = 0, graded = 0;
   var areas = [];
@@ -55,7 +63,7 @@ function calc(data) {
       w += (PTS[L] + (L === "F" ? 0 : BONUS[c.level || "regular"] || 0)) * k;
       if (L !== "F") { earned += k; ge += k; }
     });
-    areas.push({ name: g.abbr || g.name, req: parseFloat(g.req) || 0, earned: ge });
+    areas.push({ name: subjectLabel(g), req: parseFloat(g.req) || 0, earned: ge });
   }));
   return { graded, attempted: att, credits: earned, uw: att ? uw / att : 0, w: att ? w / att : 0, areas };
 }
