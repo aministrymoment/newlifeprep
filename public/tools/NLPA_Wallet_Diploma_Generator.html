@@ -108,37 +108,35 @@ function drawFront(){
   ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,CW,CH);
   if(pics.fl){ctx.save();ctx.globalCompositeOperation="multiply";ctx.globalAlpha=0.2;var s=1250;ctx.drawImage(pics.fl,cx-s/2,CH/2-s/2,s,s);ctx.restore();}
   ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.fillStyle="#000000";
-  /* title on an arc */
-  arcText(ctx,"New Life Preparatory Academy",cx,188,2300,1400,blf,120,true);
+  /* title on an arc, regular weight */
+  arcText(ctx,"New Life Preparatory Academy",cx,178,2300,1700,blf,130,false);
   ctx.fillStyle="#000000";
-  centered(ctx,"Pompano Beach, Florida, USA",282,44,blf,1000);
-  if(pics.shield){ctx.drawImage(pics.shield,cx-56,296,112,112);}
-  centered(ctx,"This is to certify that",452,38,blf,1000);
-  var name=($("name").value||"").trim()||"Student Full Legal Name",fs=118;
-  ctx.font=blf(fs);while(ctx.measureText(name).width>1800&&fs>50){fs-=3;ctx.font=blf(fs);}
-  bold(ctx,name,cx,554,fs);
-  ctx.font=blf(34);
-  ctx.fillText("having satisfactorily fulfilled all requirements for high school graduation",cx,606);
-  ctx.fillText("as prescribed by the State Board of Education and the Academy Education Board, is awarded the",cx,648);
-  ctx.font=blf(100);bold(ctx,"DIPLOMA",cx,758,100);
-  ctx.font=blf(33);
-  ctx.fillText("and is entitled to all the rights and privileges thereto appertaining.",cx,806);
+  centered(ctx,"Pompano Beach, Florida, USA",290,50,blf,1300);
+  if(pics.shield){ctx.drawImage(pics.shield,cx-52,302,104,104);}
+  centered(ctx,"This is to certify that",456,44,blf,1300);
+  var name=($("name").value||"").trim()||"Student Full Legal Name",fs=140;
+  ctx.font=blf(fs);while(ctx.measureText(name).width>1900&&fs>50){fs-=3;ctx.font=blf(fs);}
+  ctx.fillText(name,cx,570);
+  centered(ctx,"having satisfactorily fulfilled all requirements for high school graduation",630,40,blf,1950);
+  centered(ctx,"as prescribed by the State Board of Education and the Academy Education Board, is awarded the",674,40,blf,1950);
+  ctx.font=blf(104);bold(ctx,"DIPLOMA",cx,786,104);
   var dl=dateLine();
-  ctx.fillText(dl.text,cx,848);
+  centered(ctx,"and is entitled to all the rights and privileges thereto appertaining.",842,38,blf,1950);
+  centered(ctx,dl.text,886,38,blf,1950);
   /* signatures */
-  var sigY=1085,L1=150,L2=800,R1=1300,R2=1950,lc=(L1+L2)/2,rc=(R1+R2)/2;
-  if(pics.logo){var lw=250,lh=lw*pics.logo.height/pics.logo.width;ctx.drawImage(pics.logo,cx-lw/2,900,lw,lh);}
+  var sigY=1108,L1=120,L2=880,R1=1220,R2=1980,lc=(L1+L2)/2,rc=(R1+R2)/2;
+  if(pics.logo){var lw=230,lh=lw*pics.logo.height/pics.logo.width;ctx.drawImage(pics.logo,cx-lw/2,926,lw,lh);}
   ctx.fillStyle="#000000";ctx.strokeStyle="#000000";ctx.lineWidth=3;
   var pn=($("pname").value||"").trim(),pt=($("ptitle").value||"").trim();
-  if(pn){var f1=fitPx(ctx,pn,(L2-L1)*0.95,function(p){return p+"px "+SCL},60);ctx.font=f1+"px "+SCL;ctx.save();ctx.translate(lc,sigY-22);ctx.rotate(-0.025);ctx.fillText(pn,0,0);ctx.restore();
+  if(pn){var f1=fitPx(ctx,pn,(L2-L1)*0.97,function(p){return p+"px "+SCL},70);ctx.font=f1+"px "+SCL;ctx.save();ctx.translate(lc,sigY-24);ctx.rotate(-0.025);ctx.fillText(pn,0,0);ctx.restore();
     ctx.beginPath();ctx.moveTo(L1,sigY);ctx.lineTo(L2,sigY);ctx.stroke();
-    ctx.font="italic 700 30px "+TNR;ctx.fillText(pt,lc,sigY+40);}
-  if(sigImg){var sw=Math.min(560,R2-R1-40),sh=sw*sigImg.height/sigImg.width;if(sh>130){sh=130;sw=sh*sigImg.width/sigImg.height;}ctx.drawImage(sigImg,rc-sw/2,sigY-sh-4,sw,sh);}
+    ctx.font="italic 700 34px "+TNR;ctx.fillText(pt,lc,sigY+44);}
+  if(sigImg){var sw=Math.min(620,R2-R1-40),sh=sw*sigImg.height/sigImg.width;if(sh>150){sh=150;sw=sh*sigImg.width/sigImg.height;}ctx.drawImage(sigImg,rc-sw/2,sigY-sh-4,sw,sh);}
   else if(pics.sigR){var rw=(R2-R1)*0.96,rh=rw*pics.sigR.height/pics.sigR.width;ctx.drawImage(pics.sigR,rc-rw/2,sigY-rh+6,rw,rh);}
   ctx.beginPath();ctx.moveTo(R1,sigY);ctx.lineTo(R2,sigY);ctx.stroke();
-  ctx.font="italic 700 28px "+TNR;ctx.fillText("Chairman of the Board and Executive Director",rc,sigY+40);
+  var tf=fitPx(ctx,"Chairman of the Board and Executive Director",(R2-R1)*0.98,function(p){return "italic 700 "+p+"px "+TNR},34);ctx.font="italic 700 "+Math.min(34,tf)+"px "+TNR;ctx.fillText("Chairman of the Board and Executive Director",rc,sigY+44);
   var foot="Florida DOE Private School ID 06-1840  *  NCES ID A1300838  *  Excellence  *  Faith  *  Purpose";
-  var ff=fitPx(ctx,foot,1500,function(p){return "italic 700 "+p+"px "+TNR},26);ctx.font="italic 700 "+ff+"px "+TNR;ctx.fillText(foot,cx,1240);
+  var ff=fitPx(ctx,foot,1700,function(p){return "italic 700 "+p+"px "+TNR},30);ctx.font="italic 700 "+ff+"px "+TNR;ctx.fillText(foot,cx,1236);
   ctx.strokeStyle=GOLD;ctx.lineWidth=5;ctx.strokeRect(44,44,CW-88,CH-88);
   $("words").textContent="Reads: this "+ordinal(dl.d)+" day of "+MONTHS[+$("month").value]+", in the year of our Lord "+yearWords(dl.yr);
 }
@@ -150,15 +148,15 @@ function drawBack(){
   if(pics.shield)ctx.drawImage(pics.shield,cx-95,80,190,190);
   centered(ctx,"New Life Preparatory Academy",375,100,blf,1750);
   ctx.fillStyle="#000000";
-  centered(ctx,"OFFICIAL DIPLOMA VERIFICATION",465,42,function(p){return "700 "+p+"px "+TNR},1500);
+  centered(ctx,"OFFICIAL DIPLOMA VERIFICATION",468,46,function(p){return "700 "+p+"px "+TNR},1500);
   var nm=($("name").value||"").trim()||"Student Full Legal Name",sid=($("sid").value||"").trim(),dl=dateLine();
   var rows=[["Graduate",nm]];if(sid)rows.push(["Student ID",sid]);rows.push(["Date of graduation",MONTHS[+$("month").value]+" "+dl.d+", "+dl.yr]);
-  var y=560;ctx.font="42px "+TNR;
-  rows.forEach(function(r){ctx.font="700 42px "+TNR;var a=r[0]+":  ";var wA=ctx.measureText(a).width;ctx.font="42px "+TNR;var wB=ctx.measureText(r[1]).width;var x0=cx-(wA+wB)/2;ctx.textAlign="left";ctx.font="700 42px "+TNR;ctx.fillText(a,x0,y);ctx.font="42px "+TNR;ctx.fillText(r[1],x0+wA,y);ctx.textAlign="center";y+=58;});
+  var y=560;ctx.font="48px "+TNR;
+  rows.forEach(function(r){ctx.font="700 48px "+TNR;var a=r[0]+":  ";var wA=ctx.measureText(a).width;ctx.font="48px "+TNR;var wB=ctx.measureText(r[1]).width;var x0=cx-(wA+wB)/2;ctx.textAlign="left";ctx.font="700 48px "+TNR;ctx.fillText(a,x0,y);ctx.font="48px "+TNR;ctx.fillText(r[1],x0+wA,y);ctx.textAlign="center";y+=64;});
   ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(300,y-14);ctx.lineTo(CW-300,y-14);ctx.stroke();
-  y+=44;ctx.font="36px "+TNR;ctx.fillStyle="#000000";
-  ["Florida DOE Private School ID 06-1840  |  NCES ID A1300838  |  EIN 42-2197963","131 NE 9th Street, Pompano Beach, Florida 33060","(954) 851-6608  |  registrar@newlifeprep.org","www.newlifeprep.org"].forEach(function(t){centered(ctx,t,y,36,function(p){return p+"px "+TNR},1700);y+=52;});
-  ctx.fillStyle=NAVY;centered(ctx,"Excellence  *  Faith  *  Purpose",1235,38,function(p){return "italic 700 "+p+"px "+TNR},1400);
+  y+=40;ctx.font="40px "+TNR;ctx.fillStyle="#000000";
+  ["Florida DOE Private School ID 06-1840  |  NCES ID A1300838  |  EIN 42-2197963","131 NE 9th Street, Pompano Beach, Florida 33060","(954) 851-6608  |  registrar@newlifeprep.org","www.newlifeprep.org"].forEach(function(t){centered(ctx,t,y,40,function(p){return p+"px "+TNR},1850);y+=56;});
+  ctx.fillStyle=NAVY;centered(ctx,"Excellence  *  Faith  *  Purpose",1236,42,function(p){return "italic 700 "+p+"px "+TNR},1400);
   ctx.strokeStyle=GOLD;ctx.lineWidth=5;ctx.strokeRect(44,44,CW-88,CH-88);
 }
 function draw(){drawFront();drawBack();$("backwrap").style.display=$("back").checked?"":"none";$("backlabel").style.display=$("back").checked?"":"none";}
